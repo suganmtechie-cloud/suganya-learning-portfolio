@@ -17,6 +17,8 @@ Firebase Authentication provides email/password sign-in. The React workspace use
 
 The Firebase browser configuration is supplied through GitHub Actions repository secrets at build time. Supabase SQL files in `supabase/migrations` are not evidence of a live connection or applied migrations; the Supabase adapter remains inactive until the project and its RLS policies can be verified. Firebase web configuration is not a server credential; authorization is enforced by Authentication and Firestore Security Rules. Never add a Firebase service-account private key or Admin SDK credential to a browser build.
 
+The Supabase migrations are source artifacts until a connected project has been inspected and the pending migrations applied. See [Supabase database security review](docs/SUPABASE_SECURITY.md) for the table-grant matrix, learner-progress policy hardening and pre-deployment checklist.
+
 ## Current React workspace
 
 - Create and retain learning pathway drafts with an audience, practical outcome, level and duration.
@@ -56,7 +58,7 @@ Install the backend dependencies reproducibly with `npm --prefix backend ci`, th
 
 - `npm run dev` — React development server
 - `npm run typecheck` — TypeScript checks
-- `npm run test:unit` — dependency-free feature-model, repository-boundary and Firestore rules source-contract tests
+- `npm run test:unit` — dependency-free feature-model, repository-boundary, Firestore and Supabase migration security contract tests
 - `npm run test:rules` — runtime Firestore authorization tests against the local emulator (Java 21+)
 - `npm run build` — typecheck and production build
 - `npm run api:dev` — optional Express API in watch mode
