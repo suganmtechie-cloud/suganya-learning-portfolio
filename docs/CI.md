@@ -1,10 +1,10 @@
 # Continuous integration and dependency management
 
-Reviewed: 28 November 2026
+Reviewed: 30 November 2026
 
-This repository has three GitHub Actions workflows:
+This repository has three GitHub Actions workflow files and four CI/deployment jobs:
 
-- `.github/workflows/ci.yml` runs frontend unit tests, Firestore Emulator authorization tests, TypeScript checks, the production build and backend tests on pushes and pull requests.
+- `.github/workflows/ci.yml` runs frontend unit tests, Firestore Emulator authorization tests, TypeScript checks, the production build and backend tests on pushes and pull requests. Its Supabase job starts a disposable local stack, rebuilds PostgreSQL from the committed migrations and runs the pgTAP authorization suite.
 - `.github/workflows/deploy-pages.yml` builds the React Learning Studio, copies the existing root-level portfolio and Markdown resources into the deployment artifact, then deploys that artifact to GitHub Pages on pushes to `main`.
 - `.github/workflows/prepare-lockfiles.yml` regenerates both npm lockfiles on a manual dispatch or when that workflow definition changes on `main`. It validates the files and pushes them to a run-specific review branch; it never pushes generated dependency files directly to `main`.
 
@@ -17,9 +17,12 @@ The workflows use the following stable releases. The JavaScript actions declare 
 | [actions/checkout](https://github.com/actions/checkout/releases/tag/v7.0.1) | v7.0.1 | Checkout source without persisting the token in local Git configuration |
 | [actions/setup-node](https://github.com/actions/setup-node/releases/tag/v7.1.0) | v7.1.0 | Install Node.js and cache npm package data |
 | [actions/setup-java](https://github.com/actions/setup-java/releases/tag/v6.3.0) | v6.3.0 | Install Java 21 for Firestore Emulator tests |
+| [supabase/setup-cli](https://github.com/supabase/setup-cli/releases/tag/v3.2.0) | v3.2.0 | Install the Supabase CLI for local database tests |
 | [actions/configure-pages](https://github.com/actions/configure-pages/releases/tag/v6.0.0) | v6.0.0 | Prepare GitHub Pages metadata |
 | [actions/upload-pages-artifact](https://github.com/actions/upload-pages-artifact/releases/tag/v5.0.0) | v5.0.0 | Package the static site using actions/upload-artifact v7 internally |
 | [actions/deploy-pages](https://github.com/actions/deploy-pages/releases/tag/v5.0.1) | v5.0.1 | Publish the Pages artifact |
+
+The Supabase CI job pins the stable Supabase CLI **3.4.0** rather than a prerelease. It uses `supabase/config.jsonc`, which is supported by CLI 3.4.0 and later. The test job runs `supabase start`, `supabase db reset --local` and `supabase test db --local`. It does not link a hosted project, set a Supabase access token or use a remote database target. See [Supabase database test coverage](SUPABASE_DATABASE_TESTING.md).
 
 The action runtime and the application's Node.js version are separate concerns. The actions execute on Node 24, while the project continues to install Node 22 to match the repository's current engine requirement (`>=22.12.0`). This avoids combining a CI action migration with an untested application runtime upgrade.
 
@@ -32,6 +35,7 @@ The action runtime and the application's Node.js version are separate concerns. 
 - The Pages deployment job receives `pages: write` and `id-token: write`, which are required for deployment.
 - Every checkout step sets `persist-credentials: false`; these workflows do not retain the GitHub token in local Git configuration.
 - The lockfile preparation job scopes `contents: write` to its single generation job. It uses the short-lived workflow token only to push a run-specific review branch. The generated branch is reviewed and merged through a pull request.
+- The Supabase database job needs no repository write permission or hosted Supabase secret. It tests a disposable local stack only.
 - Firebase web configuration continues to come from GitHub Actions secrets at build time. No service-account credential or private key belongs in the browser bundle or repository.
 
 ## Dependency lockfiles and installation
@@ -72,4 +76,14 @@ npm --prefix backend ci
 npm --prefix backend test
 ```
 
-The workflow-action contract tests are part of `npm run test:unit`; they verify reviewed action versions, checkout credential handling, least-privilege Pages permissions, lockfile-backed installs, npm cache paths, the lockfile refresh workflow and lockfile integrity.
+The Supabase pgTAP suite requires Docker Engine or Docker Desktop and Supabase CLI 3.4.0:
+
+```bash
+npx supabase@3.4.0 start
+npx supabase@3.4.0 db reset --local
+npx supabase@3.4.0 test db --local
+```
+
+The reset command is destructive to local database data not recreated by migrations or seed files. Run it only against a disposable local development database. The CI job uses a fresh GitHub-hosted runner and a local-only target.
+
+The workflow-action contract tests are part of `npm run test:unit`; they verify reviewed action versions, checkout credential handling, least-privilege Pages permissions, lockfile-backed installs, npm cache paths, the lockfile refresh workflow, lockfile integrity, and the local-only Supabase test configuration.
