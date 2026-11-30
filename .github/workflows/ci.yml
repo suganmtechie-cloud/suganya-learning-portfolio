@@ -46,3 +46,21 @@ jobs:
         working-directory: backend
       - run: npm test
         working-directory: backend
+
+  supabase-database:
+    name: Supabase migrations and PostgreSQL RLS tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v3.2.0
+        with:
+          version: 3.4.0
+      - name: Start the local Supabase stack
+        run: supabase start
+      - name: Rebuild the local database from committed migrations
+        run: supabase db reset --local
+      - name: Run pgTAP authorization tests against local PostgreSQL
+        run: supabase test db --local
