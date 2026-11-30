@@ -12,6 +12,17 @@ const migrationSources = await Promise.all(
 const allMigrations = migrationSources.join('\n');
 const hardeningMigration = migrationSources.at(-1) ?? '';
 const normalizedHardening = hardeningMigration.toLowerCase().replace(/\s+/g, ' ');
+const databaseTestSource = await readFile(
+  new URL('../supabase/tests/rls_learning_data.test.sql', import.meta.url),
+  'utf8',
+);
+const supabaseConfig = JSON.parse(
+  await readFile(new URL('../supabase/config.jsonc', import.meta.url), 'utf8'),
+);
+const ciWorkflow = await readFile(
+  new URL('../.github/workflows/ci.yml', import.meta.url),
+  'utf8',
+);
 
 const expectedTables = [
   'course_enrollments',
@@ -125,4 +136,24 @@ test('enrollment lookup has an index matching the path and learner policy predic
     hardeningMigration,
     /create index if not exists course_enrollments_path_learner_idx\s+on public\.course_enrollments\s*\(\s*learning_path_id\s*,\s*learner_id\s*\)/i,
   );
+});
+
+test('Supabase CI pins a stable CLI and targets only the disposable local database', () => {
+  assert.equal(supabaseConfig.project_id, 'suganya-learning-portfolio');
+  assert.equal(supabaseConfig.db.seed.enabled, false);
+  assert.match(ciWorkflow, /uses:\s*supabase\/setup-cli@v3\.2\.0/i);
+  assert.match(ciWorkflow, /version:\s*3\.4\.0\b/i);
+  assert.match(ciWorkflow, /supabase db reset --local/i);
+  assert.match(ciWorkflow, /supabase test db --local/i);
+  assert.doesNotMatch(ciWorkflow, /supabase\s+(?:db push|test db).*--remote/i);
+});
+
+test('pgTAP plan matches the runtime authorization assertion count and rolls fixtures back', () => {
+  const assertions = [...databaseTestSource.matchAll(
+    /^\s*select\s+(?:ok|is_empty|results_eq|throws_ok)\s*\(/gim,
+  )];
+
+  assert.equal(assertions.length, 41);
+  assert.match(databaseTestSource, new RegExp('select\\s+plan\\(' + assertions.length + '\\)\\s*;', 'i'));
+  assert.match(databaseTestSource, /select\s+\*\s+from\s+finish\s*\(\)\s*;\s*rollback\s*;\s*$/i);
 });
