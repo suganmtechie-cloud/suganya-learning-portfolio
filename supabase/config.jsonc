@@ -1,0 +1,9 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "suganya-learning-portfolio",
+  "db": {
+    "seed": {
+      "enabled": false
+    }
+  }
+}

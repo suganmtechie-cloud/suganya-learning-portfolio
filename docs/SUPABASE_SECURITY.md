@@ -1,6 +1,6 @@
 # Supabase database security review
 
-Reviewed: 29 November 2026
+Reviewed: 30 November 2026
 
 ## Status and scope
 
@@ -16,7 +16,7 @@ The current schema contains seven tables:
 - course_enrollments
 - lesson_progress
 
-The original migrations enable Row Level Security (RLS) on all seven tables, and their policies explicitly target the authenticated role. The new Node test checks those source contracts whenever the normal unit-test suite runs.
+The original migrations enable Row Level Security (RLS) on all seven tables, and their policies explicitly target the authenticated role. The Node test checks those source contracts whenever the normal unit-test suite runs.
 
 ## Findings and changes
 
@@ -55,6 +55,14 @@ All grants in this matrix are for authenticated. The migration removes table pri
 
 Instructor access to individual learner_progress records is intentionally not granted. If reporting requires it, add a separate, explicit instructor authorization model and test it rather than broadening learner access.
 
+## Database-level tests
+
+The local pgTAP suite at `supabase/tests/rls_learning_data.test.sql` exercises the migrations against PostgreSQL using owner, enrolled-learner and non-enrolled-learner roles. It covers the client-role privilege matrix, cross-user access, draft/published visibility, enrollment gates, and both module and lesson progress. The suite contains 41 assertions and rolls its fixture transaction back.
+
+Run it with the local Supabase stack; see [Supabase database testing](SUPABASE_DATABASE_TESTING.md). The GitHub Actions job uses Supabase CLI 3.4.0 and never targets a hosted project.
+
+The Node tests remain static migration-contract checks. They do not parse SQL with PostgreSQL or prove live hosted grants. Local pgTAP results do not prove that the hosted project has received these migrations.
+
 ## Migration order
 
 Apply migrations in timestamp order only after confirming the target project and its migration history:
@@ -80,10 +88,8 @@ When the Supabase connector or CLI is available:
 8. Run database-level tests as different authenticated users, including an enrolled learner, a non-enrolled learner, and an unauthenticated request.
 9. Verify that an enrolled learner can manage their own progress in a published path, while a non-enrolled learner and a learner targeting a draft path are denied.
 
-The repository's Node tests are static migration-contract checks. They do not parse SQL with PostgreSQL, connect to Supabase, prove the live grants, or replace database-level RLS tests.
-
 ## Official references
 
 - Supabase Row Level Security: https://supabase.com/docs/guides/database/postgres/row-level-security
-- Supabase database testing with pgTAP: https://supabase.com/docs/guides/database/extensions/pgtap
+- Supabase database testing with pgTAP: https://supabase.com/docs/guides/database/postgres/testing-row-level-security
 - Supabase CLI migrations: https://supabase.com/docs/guides/cli/local-development

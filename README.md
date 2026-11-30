@@ -17,7 +17,7 @@ Firebase Authentication provides email/password sign-in. The React workspace use
 
 The Firebase browser configuration is supplied through GitHub Actions repository secrets at build time. Supabase SQL files in `supabase/migrations` are not evidence of a live connection or applied migrations; the Supabase adapter remains inactive until the project and its RLS policies can be verified. Firebase web configuration is not a server credential; authorization is enforced by Authentication and Firestore Security Rules. Never add a Firebase service-account private key or Admin SDK credential to a browser build.
 
-The Supabase migrations are source artifacts until a connected project has been inspected and the pending migrations applied. See [Supabase database security review](docs/SUPABASE_SECURITY.md) for the table-grant matrix, learner-progress policy hardening and pre-deployment checklist.
+The Supabase migrations are source artifacts until a connected project has been inspected and the pending migrations applied. See [Supabase database security review](docs/SUPABASE_SECURITY.md) for the table-grant matrix and migration checklist. A separate [local pgTAP suite](docs/SUPABASE_DATABASE_TESTING.md) now executes the migrations against local PostgreSQL and tests learner/owner authorization; it does not connect to a hosted Supabase project.
 
 ## Current React workspace
 
@@ -33,7 +33,7 @@ The Supabase migrations are source artifacts until a connected project has been 
 
 ## Run locally
 
-Requirements: Node.js 22.12+ and npm. Java 21+ is required only for Firestore emulator tests.
+Requirements: Node.js 22.12+ and npm. Java 21+ is required only for Firestore emulator tests. Docker Engine or Docker Desktop is required only for local Supabase database tests.
 
 ```bash
 npm ci
@@ -43,6 +43,18 @@ npm run dev
 ```
 
 See [Firebase setup](docs/FIREBASE_SETUP.md) for project creation, Authentication, Firestore rules and GitHub Actions secrets. See [resource library guidance](docs/RESOURCE_LIBRARY.md) for built-in assets and local-only custom links. See [performance architecture](docs/PERFORMANCE.md) for deferred loading and browser verification steps.
+
+## Supabase database tests (local only)
+
+With Docker running, install/use Supabase CLI 3.4.0 and run:
+
+```bash
+npx supabase@3.4.0 start
+npx supabase@3.4.0 db reset
+npx supabase@3.4.0 test db
+```
+
+The reset recreates the local database from committed migrations and removes local data not recreated by migrations or seed files. Supabase CLI v3 targets the local stack by default. The CI job does not link, inspect or modify a hosted Supabase project. See [database test coverage and safety notes](docs/SUPABASE_DATABASE_TESTING.md).
 
 ## GitHub Pages deployment
 
@@ -58,8 +70,9 @@ Install the backend dependencies reproducibly with `npm --prefix backend ci`, th
 
 - `npm run dev` — React development server
 - `npm run typecheck` — TypeScript checks
-- `npm run test:unit` — dependency-free feature-model, repository-boundary, Firestore and Supabase migration security contract tests
+- `npm run test:unit` — dependency-free feature-model, repository-boundary, Firestore and Supabase migration contract tests
 - `npm run test:rules` — runtime Firestore authorization tests against the local emulator (Java 21+)
+- `supabase test db` — PostgreSQL migration and RLS authorization tests (Supabase CLI 3.4.0 and Docker; local stack only)
 - `npm run build` — typecheck and production build
 - `npm run api:dev` — optional Express API in watch mode
 - `npm run api:test` — backend tests
@@ -70,4 +83,4 @@ Do not add personal contact details, private learner information or confidential
 
 ## Continuous integration
 
-GitHub Actions uses committed npm lockfiles and `npm ci` for repeatable frontend, Firestore Emulator and backend checks. The Node setup action caches npm's package data using the matching lockfile as its cache key. The deployment workflow publishes the React Learning Studio alongside the existing static portfolio. See [CI and dependency maintenance](docs/CI.md) for the reviewed action versions, lockfile refresh process, cache configuration and verification steps.
+GitHub Actions uses committed npm lockfiles and `npm ci` for repeatable frontend, Firestore Emulator and backend checks. A separate Supabase job starts a disposable local stack, rebuilds it from the committed migrations and runs pgTAP RLS tests; no hosted Supabase credentials are used. The Node setup action caches npm's package data using the matching lockfile as its cache key. The deployment workflow publishes the React Learning Studio alongside the existing static portfolio. See [CI and dependency maintenance](docs/CI.md) for the reviewed action versions, lockfile refresh process, cache configuration and verification steps.
