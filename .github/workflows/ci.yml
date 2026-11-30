@@ -61,6 +61,6 @@ jobs:
       - name: Start the local Supabase stack
         run: supabase start
       - name: Rebuild the local database from committed migrations
-        run: supabase db reset --local
+        run: supabase db reset
       - name: Run pgTAP authorization tests against local PostgreSQL
-        run: supabase test db --local
+        run: supabase test db
