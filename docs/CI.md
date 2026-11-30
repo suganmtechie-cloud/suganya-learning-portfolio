@@ -22,7 +22,7 @@ The workflows use the following stable releases. The JavaScript actions declare 
 | [actions/upload-pages-artifact](https://github.com/actions/upload-pages-artifact/releases/tag/v5.0.0) | v5.0.0 | Package the static site using actions/upload-artifact v7 internally |
 | [actions/deploy-pages](https://github.com/actions/deploy-pages/releases/tag/v5.0.1) | v5.0.1 | Publish the Pages artifact |
 
-The Supabase CI job pins the stable Supabase CLI **3.4.0** rather than a prerelease. It uses `supabase/config.jsonc`, which is supported by CLI 3.4.0 and later. The test job runs `supabase start`, `supabase db reset --local` and `supabase test db --local`. It does not link a hosted project, set a Supabase access token or use a remote database target. See [Supabase database test coverage](SUPABASE_DATABASE_TESTING.md).
+The Supabase CI job pins the stable Supabase CLI **3.4.0** rather than a prerelease. It uses `supabase/config.jsonc`, which is supported by CLI 3.4.0 and later. The test job runs `supabase start`, `supabase db reset` and `supabase test db`. CLI v3 targets the local stack by default; the job does not link a hosted project, set a Supabase access token or use a remote database target. See [Supabase database test coverage](SUPABASE_DATABASE_TESTING.md).
 
 The action runtime and the application's Node.js version are separate concerns. The actions execute on Node 24, while the project continues to install Node 22 to match the repository's current engine requirement (`>=22.12.0`). This avoids combining a CI action migration with an untested application runtime upgrade.
 
@@ -80,8 +80,8 @@ The Supabase pgTAP suite requires Docker Engine or Docker Desktop and Supabase C
 
 ```bash
 npx supabase@3.4.0 start
-npx supabase@3.4.0 db reset --local
-npx supabase@3.4.0 test db --local
+npx supabase@3.4.0 db reset
+npx supabase@3.4.0 test db
 ```
 
 The reset command is destructive to local database data not recreated by migrations or seed files. Run it only against a disposable local development database. The CI job uses a fresh GitHub-hosted runner and a local-only target.
