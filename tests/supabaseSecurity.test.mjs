@@ -138,14 +138,14 @@ test('enrollment lookup has an index matching the path and learner policy predic
   );
 });
 
-test('Supabase CI pins a stable CLI and targets only the disposable local database', () => {
+test('Supabase CI pins a stable CLI and cannot target a hosted database', () => {
   assert.equal(supabaseConfig.project_id, 'suganya-learning-portfolio');
   assert.equal(supabaseConfig.db.seed.enabled, false);
   assert.match(ciWorkflow, /uses:\s*supabase\/setup-cli@v3\.2\.0/i);
   assert.match(ciWorkflow, /version:\s*3\.4\.0\b/i);
-  assert.match(ciWorkflow, /supabase db reset --local/i);
-  assert.match(ciWorkflow, /supabase test db --local/i);
-  assert.doesNotMatch(ciWorkflow, /supabase\s+(?:db push|test db).*--remote/i);
+  assert.match(ciWorkflow, /supabase db reset\s*$/im);
+  assert.match(ciWorkflow, /supabase test db\s*$/im);
+  assert.doesNotMatch(ciWorkflow, /--remote|supabase link|SUPABASE_ACCESS_TOKEN/i);
 });
 
 test('pgTAP plan matches the runtime authorization assertion count and rolls fixtures back', () => {
