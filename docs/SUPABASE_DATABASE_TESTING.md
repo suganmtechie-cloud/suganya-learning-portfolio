@@ -33,19 +33,19 @@ From the repository root:
 
 ```bash
 npx supabase@3.4.0 start
-npx supabase@3.4.0 db reset --local
-npx supabase@3.4.0 test db --local
+npx supabase@3.4.0 db reset
+npx supabase@3.4.0 test db
 ```
 
 The reset command rebuilds the disposable local database from every committed migration. It deletes local database data not recreated by migrations or seed files, so do not run it against a database containing local work you need to keep.
 
 ## Continuous integration
 
-The `supabase-database` job in `.github/workflows/ci.yml` installs the pinned stable CLI with `supabase/setup-cli@v3.2.0`, starts the local stack, resets the local database, and runs `supabase test db --local`.
+The `supabase-database` job in `.github/workflows/ci.yml` installs the pinned stable CLI with `supabase/setup-cli@v3.2.0`, starts the local stack, resets the local database, and runs `supabase test db`.
 
 The job does not link a hosted project, set a Supabase access token, or use `--remote`. It is safe to run on public pull requests and requires no Supabase secrets.
 
-Supabase CLI v3 targets the local stack by default. The workflow still passes `--local` explicitly to make the target unambiguous. Never add a hosted `db push` to this test job.
+Supabase CLI v3 targets the local stack by default. The workflow intentionally relies on that default and does not configure a remote project. Never add a hosted `db push` to this test job.
 
 ## What this does not prove
 
