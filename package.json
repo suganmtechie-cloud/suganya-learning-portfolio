@@ -14,7 +14,9 @@
     "test:unit": "node --test tests/*.test.mjs",
     "test:rules": "npx --yes firebase-tools@15.37.0 emulators:exec --only firestore --project demo-learning-studio \"node --test tests/firestoreRules.emulator.mjs\"",
     "api:dev": "npm --prefix backend run dev",
-    "api:test": "npm --prefix backend test"
+    "api:test": "npm --prefix backend test",
+    "db:types": "node scripts/generate-supabase-types.mjs",
+    "db:types:check": "node scripts/generate-supabase-types.mjs --check"
   },
   "dependencies": {
     "firebase": "^12.6.0",

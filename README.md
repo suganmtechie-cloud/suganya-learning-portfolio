@@ -54,7 +54,7 @@ npx supabase@3.4.0 db reset
 npx supabase@3.4.0 test db
 ```
 
-The reset recreates the local database from committed migrations and removes local data not recreated by migrations or seed files. Supabase CLI v3 targets the local stack by default. The CI job does not link, inspect or modify a hosted Supabase project. See [database test coverage and safety notes](docs/SUPABASE_DATABASE_TESTING.md).
+The reset recreates the local database from committed migrations and removes local data not recreated by migrations or seed files. Supabase CLI v3 targets the local stack by default. The CI job does not link, inspect or modify a hosted Supabase project. After resetting the local schema, generate or check the TypeScript database definitions with `npm run db:types` or `npm run db:types:check`; see [Supabase TypeScript schema types](docs/SUPABASE_TYPES.md). See [database test coverage and safety notes](docs/SUPABASE_DATABASE_TESTING.md).
 
 ## GitHub Pages deployment
 
@@ -73,6 +73,8 @@ Install the backend dependencies reproducibly with `npm --prefix backend ci`, th
 - `npm run test:unit` — dependency-free feature-model, repository-boundary, Firestore and Supabase migration contract tests
 - `npm run test:rules` — runtime Firestore authorization tests against the local emulator (Java 21+)
 - `supabase test db` — PostgreSQL migration and RLS authorization tests (Supabase CLI 3.4.0 and Docker; local stack only)
+- `npm run db:types` — generate TypeScript definitions from the local Supabase schema
+- `npm run db:types:check` — verify the committed database definitions match the local schema
 - `npm run build` — typecheck and production build
 - `npm run api:dev` — optional Express API in watch mode
 - `npm run api:test` — backend tests
