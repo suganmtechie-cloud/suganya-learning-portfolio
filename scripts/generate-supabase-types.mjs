@@ -13,17 +13,24 @@ if (unknownArguments.length > 0) {
   console.error('Usage: node scripts/generate-supabase-types.mjs [--check]');
   process.exitCode = 2;
 } else {
-  const executable = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-  const argumentsList = [
-    '--yes',
-    'supabase@3.4.0',
-    'gen',
-    'types',
-    'typescript',
-    '--local',
-    '--schema',
-    'public',
-  ];
+  const useInstalledCli = process.env.CI === 'true';
+  const executable = useInstalledCli
+    ? 'supabase'
+    : process.platform === 'win32'
+      ? 'npx.cmd'
+      : 'npx';
+  const argumentsList = useInstalledCli
+    ? ['gen', 'types', 'typescript', '--local', '--schema', 'public']
+    : [
+        '--yes',
+        'supabase@3.4.0',
+        'gen',
+        'types',
+        'typescript',
+        '--local',
+        '--schema',
+        'public',
+      ];
   const result = spawnSync(executable, argumentsList, {
     cwd: repositoryRoot,
     encoding: 'utf8',
@@ -54,6 +61,8 @@ if (unknownArguments.length > 0) {
 
     if (!/export type Database\s*=/.test(generated) || missingTables.length > 0) {
       console.error('Generated output does not contain the expected public Learning Studio schema.');
+      console.error(`Generated output length: ${generated.length} characters`);
+      console.error(`Generated output preview:\n${generated.slice(0, 2500)}`);
       if (missingTables.length > 0) {
         console.error(`Missing tables: ${missingTables.join(', ')}`);
       }
