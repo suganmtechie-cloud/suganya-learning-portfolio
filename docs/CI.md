@@ -4,7 +4,7 @@ Reviewed: 2 December 2026
 
 This repository has three GitHub Actions workflow files and four CI/deployment jobs:
 
-- `.github/workflows/ci.yml` runs frontend unit tests, Firestore Emulator authorization tests, TypeScript checks, the production build and backend tests on pushes and pull requests. A branch-scoped concurrency group cancels superseded push/PR runs so repeated commits do not start redundant emulator and database stacks. Its Supabase job starts a disposable local stack, rebuilds PostgreSQL from the committed migrations, runs the pgTAP authorization suite, generates TypeScript definitions from that migrated schema and uploads the generated file as a short-lived review artifact.
+- `.github/workflows/ci.yml` runs frontend unit tests, Firestore Emulator authorization tests, TypeScript checks, the production build and backend tests on pushes and pull requests. A branch-scoped concurrency group cancels superseded push/PR runs so repeated commits do not start redundant emulator and database stacks. Its Supabase job starts a disposable local stack, rebuilds PostgreSQL from the committed migrations, runs the pgTAP authorization suite, checks the committed TypeScript definitions against that migrated schema and uploads the verified file as a short-lived artifact.
 - `.github/workflows/deploy-pages.yml` builds the React Learning Studio, copies the existing root-level portfolio and Markdown resources into the deployment artifact, then deploys that artifact to GitHub Pages on pushes to `main`.
 - `.github/workflows/prepare-lockfiles.yml` regenerates both npm lockfiles on a manual dispatch or when that workflow definition changes on `main`. It validates the files and pushes them to a run-specific review branch; it never pushes generated dependency files directly to `main`.
 
@@ -23,7 +23,7 @@ The workflows use the following stable releases. The JavaScript actions declare 
 | [actions/upload-artifact](https://github.com/actions/upload-artifact/releases/tag/v7.0.2) | v7.0.2 | Retain generated Supabase TypeScript definitions for review |
 | [actions/deploy-pages](https://github.com/actions/deploy-pages/releases/tag/v5.0.1) | v5.0.1 | Publish the Pages artifact |
 
-The Supabase CI job pins the stable Supabase CLI **3.4.0** rather than a prerelease. It uses `supabase/config.jsonc`, which is supported by CLI 3.4.0 and later. The test job runs `supabase start`, `supabase db reset`, `supabase test db` and the local type generator. CLI v3 targets the local stack by default; the job does not link a hosted project, set a Supabase access token or use a remote database target. The generated `src/lib/database.types.ts` file is uploaded as the `supabase-database-types` artifact for seven days so it can be reviewed before being committed. See [Supabase database test coverage](SUPABASE_DATABASE_TESTING.md) and [TypeScript schema types](SUPABASE_TYPES.md).
+The Supabase CI job pins the stable Supabase CLI **3.4.0** rather than a prerelease. It uses `supabase/config.jsonc`, which is supported by CLI 3.4.0 and later. The test job runs `supabase start`, `supabase db reset`, `supabase test db` and the local type generator. CLI v3 targets the local stack by default; the job does not link a hosted project, set a Supabase access token or use a remote database target. The committed `src/lib/database.types.ts` file is uploaded as the `supabase-database-types` artifact for seven days after the schema-drift check passes. See [Supabase database test coverage](SUPABASE_DATABASE_TESTING.md) and [TypeScript schema types](SUPABASE_TYPES.md).
 
 The action runtime and the application's Node.js version are separate concerns. The actions execute on Node 24, while the project continues to install Node 22 to match the repository's current engine requirement (`>=22.12.0`). This avoids combining a CI action migration with an untested application runtime upgrade.
 
@@ -83,7 +83,7 @@ The Supabase pgTAP suite requires Docker Engine or Docker Desktop and Supabase C
 npx supabase@3.4.0 start
 npx supabase@3.4.0 db reset
 npx supabase@3.4.0 test db
-npm run db:types
+npm run db:types:check
 ```
 
 The reset command is destructive to local database data not recreated by migrations or seed files. Run it only against a disposable local development database. The CI job uses a fresh GitHub-hosted runner and a local-only target.
