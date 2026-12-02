@@ -4,7 +4,7 @@ Reviewed: 2 December 2026
 
 This repository has three GitHub Actions workflow files and four CI/deployment jobs:
 
-- `.github/workflows/ci.yml` runs frontend unit tests, Firestore Emulator authorization tests, TypeScript checks, the production build and backend tests on pushes and pull requests. Its Supabase job starts a disposable local stack, rebuilds PostgreSQL from the committed migrations, runs the pgTAP authorization suite, generates TypeScript definitions from that migrated schema and uploads the generated file as a short-lived review artifact.
+- `.github/workflows/ci.yml` runs frontend unit tests, Firestore Emulator authorization tests, TypeScript checks, the production build and backend tests on pushes and pull requests. A branch-scoped concurrency group cancels superseded push/PR runs so repeated commits do not start redundant emulator and database stacks. Its Supabase job starts a disposable local stack, rebuilds PostgreSQL from the committed migrations, runs the pgTAP authorization suite, generates TypeScript definitions from that migrated schema and uploads the generated file as a short-lived review artifact.
 - `.github/workflows/deploy-pages.yml` builds the React Learning Studio, copies the existing root-level portfolio and Markdown resources into the deployment artifact, then deploys that artifact to GitHub Pages on pushes to `main`.
 - `.github/workflows/prepare-lockfiles.yml` regenerates both npm lockfiles on a manual dispatch or when that workflow definition changes on `main`. It validates the files and pushes them to a run-specific review branch; it never pushes generated dependency files directly to `main`.
 
