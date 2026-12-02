@@ -14,7 +14,7 @@ const workflowSources = await Promise.all(
 const [ciWorkflow, pagesWorkflow, lockfileWorkflow] = workflowSources;
 
 const actionReferences = workflowSources.flatMap((source) =>
-  [...source.matchAll(/^\\s*(?:-\\s*)?uses:\\s*([^\\s#]+)/gm)].map((match) => match[1]),
+  [...source.matchAll(/^\s*(?:-\s*)?uses:\s*([^\s#]+)/gm)].map((match) => match[1]),
 );
 
 const reviewedVersions = new Map([
@@ -40,47 +40,47 @@ test('workflows use the reviewed Node 24-compatible action releases', () => {
 
 test('checkout steps do not persist the GitHub token in local Git configuration', () => {
   for (const source of workflowSources) {
-    const checkoutCount = [...source.matchAll(/^\\s*(?:-\\s*)?uses:\\s*actions\\/checkout@/gm)].length;
-    const disabledCredentialCount = [...source.matchAll(/^\\s+persist-credentials:\\s*false\\s*$/gm)].length;
+    const checkoutCount = [...source.matchAll(/^\s*(?:-\s*)?uses:\s*actions\/checkout@/gm)].length;
+    const disabledCredentialCount = [...source.matchAll(/^\s+persist-credentials:\s*false\s*$/gm)].length;
     assert.equal(disabledCredentialCount, checkoutCount);
   }
 });
 
 test('Pages write permissions are limited to the deployment job', () => {
-  const deploySection = pagesWorkflow.split('\\n  deploy:\\n')[1] ?? '';
+  const deploySection = pagesWorkflow.split('\n  deploy:\n')[1] ?? '';
 
-  assert.match(pagesWorkflow, /^permissions:\\n  contents: read$/m);
-  assert.match(pagesWorkflow, /^  build:\\n    runs-on: ubuntu-latest\\n    permissions:\\n      contents: read$/m);
-  assert.match(deploySection, /^    permissions:\\n      pages: write\\n      id-token: write$/m);
+  assert.match(pagesWorkflow, /^permissions:\n  contents: read$/m);
+  assert.match(pagesWorkflow, /^  build:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read$/m);
+  assert.match(deploySection, /^    permissions:\n      pages: write\n      id-token: write$/m);
   assert.doesNotMatch(pagesWorkflow, /^  pages: write$/m);
 });
 
 test('Java compiler annotations remain enabled after the setup-java v6.3 default change', () => {
-  assert.match(ciWorkflow, /^\\s+problem-matcher: true\\s*$/m);
+  assert.match(ciWorkflow, /^\s+problem-matcher: true\s*$/m);
 });
 
 test('CI and Pages use lockfile-backed clean installs and cache the correct npm data', () => {
-  assert.match(ciWorkflow, /cache: npm\\s+cache-dependency-path: package-lock\\.json/);
-  assert.match(ciWorkflow, /cache: npm\\s+cache-dependency-path: backend\\/package-lock\\.json/);
+  assert.match(ciWorkflow, /cache: npm\s+cache-dependency-path: package-lock\.json/);
+  assert.match(ciWorkflow, /cache: npm\s+cache-dependency-path: backend\/package-lock\.json/);
   assert.equal([...ciWorkflow.matchAll(/run: npm ci/g)].length, 2);
-  assert.doesNotMatch(ciWorkflow, /^\\s+run: npm install\\s*$/m);
+  assert.doesNotMatch(ciWorkflow, /^\s+run: npm install\s*$/m);
 
-  assert.match(pagesWorkflow, /cache: npm\\s+cache-dependency-path: package-lock\\.json/);
+  assert.match(pagesWorkflow, /cache: npm\s+cache-dependency-path: package-lock\.json/);
   assert.match(pagesWorkflow, /run: npm ci/);
-  assert.doesNotMatch(pagesWorkflow, /^\\s+run: npm install\\s*$/m);
+  assert.doesNotMatch(pagesWorkflow, /^\s+run: npm install\s*$/m);
 });
 
 test('lockfile refresh workflow is script-free and pushes only to a review branch', () => {
-  assert.match(lockfileWorkflow, /^permissions:\\n  contents: read$/m);
-  assert.match(lockfileWorkflow, /^    permissions:\\n      contents: write$/m);
+  assert.match(lockfileWorkflow, /^permissions:\n  contents: read$/m);
+  assert.match(lockfileWorkflow, /^    permissions:\n      contents: write$/m);
   assert.match(lockfileWorkflow, /workflow_dispatch:/);
   assert.equal([...lockfileWorkflow.matchAll(/npm install --package-lock-only --ignore-scripts/g)].length, 2);
   assert.match(lockfileWorkflow, /persist-credentials: false/);
-  assert.match(lockfileWorkflow, /GITHUB_TOKEN: \\$\\{\\{ github\\.token \\}\\}/);
-  assert.match(lockfileWorkflow, /branch="automation\\/npm-lockfiles-\\$\\{GITHUB_RUN_ID\\}"/);
-  assert.match(lockfileWorkflow, /git add -f package-lock\\.json backend\\/package-lock\\.json/);
+  assert.match(lockfileWorkflow, /GITHUB_TOKEN: \$\{\{ github\.token \}\}/);
+  assert.match(lockfileWorkflow, /branch="automation\/npm-lockfiles-\$\{GITHUB_RUN_ID\}"/);
+  assert.match(lockfileWorkflow, /git add -f package-lock\.json backend\/package-lock\.json/);
   assert.match(lockfileWorkflow, /git commit -m "Add reproducible npm dependency lockfiles"/);
-  assert.doesNotMatch(lockfileWorkflow, /refs\\/heads\\/main/);
+  assert.doesNotMatch(lockfileWorkflow, /refs\/heads\/main/);
 });
 
 for (const project of [
