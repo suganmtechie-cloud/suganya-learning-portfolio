@@ -46,6 +46,7 @@ test('the type generator refuses incomplete schemas before writing', () => {
   }
 
   assert.match(generator, /missingTables\.length > 0/);
+  assert.ok(generator.includes('"?${table}"?'), 'Expected support for quoted PostgreSQL identifiers');
   assert.match(generator, /src\/lib\/database\.types\.ts/);
 });
 
