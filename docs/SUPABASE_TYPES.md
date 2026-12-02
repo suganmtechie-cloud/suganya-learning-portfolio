@@ -38,13 +38,13 @@ The check command regenerates the expected output in memory and compares it with
 
 ## Safety boundaries
 
-The generator invokes:
+The generator invokes the Supabase CLI installed on `PATH` in GitHub Actions (pinned by `supabase/setup-cli@v3.2.0` to 3.4.0). For local runs it uses the pinned npm package:
 
 ```bash
 npx --yes supabase@3.4.0 gen types typescript --local --schema public
 ```
 
-It explicitly targets the local Supabase stack and only the `public` schema. It does not use `--remote`, link a hosted project, read a hosted database password, or require a Supabase access token. Do not add a service-role key or a real `.env` file to make type generation work.
+Both paths explicitly target the local Supabase stack and only the `public` schema. On a schema-validation failure, the generator prints a bounded 2,500-character output preview to make CLI format changes diagnosable. It does not use `--remote`, link a hosted project, read a hosted database password, or require a Supabase access token. Do not add a service-role key or a real `.env` file to make type generation work.
 
 Generated TypeScript types describe the database shape; they do not enforce authorization. Row Level Security, table grants and the PostgreSQL tests remain the security boundary. A type-safe client must never be treated as a substitute for RLS.
 
