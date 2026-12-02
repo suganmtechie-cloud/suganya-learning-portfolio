@@ -68,8 +68,8 @@ jobs:
         run: supabase db reset
       - name: Run pgTAP authorization tests against local PostgreSQL
         run: supabase test db
-      - name: Generate TypeScript definitions from the migrated local schema
-        run: npm run db:types
+      - name: Verify committed TypeScript definitions against the migrated local schema
+        run: npm run db:types:check
       - name: Upload generated database definitions for review
         uses: actions/upload-artifact@v7.0.2
         with:
