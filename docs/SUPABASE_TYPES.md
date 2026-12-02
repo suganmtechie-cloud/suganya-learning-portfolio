@@ -1,10 +1,12 @@
 # Supabase TypeScript schema types
 
-Reviewed: 1 December 2026
+Reviewed: 2 December 2026
 
 ## Status
 
 This is local development tooling for the planned Supabase adapter. Firebase Authentication and Cloud Firestore remain the active application backend. No Supabase client is initialized by the browser application, and no hosted Supabase project is linked by these commands.
+
+The Supabase CI job now generates types after rebuilding the local database and running the pgTAP security tests. It uploads the generated `src/lib/database.types.ts` file as a `supabase-database-types` workflow artifact with a seven-day retention period. The artifact is reviewed before the generated file is committed; no hand-authored substitute is used.
 
 ## Generate the definitions
 
@@ -32,7 +34,7 @@ npm run db:types
 npm run db:types:check
 ```
 
-The check command regenerates the expected output in memory and compares it with the committed file. It exits non-zero if the file is missing or differs.
+The check command regenerates the expected output in memory and compares it with the committed file. It exits non-zero if the file is missing or differs. CI will run this check after the generated file is committed.
 
 ## Safety boundaries
 
@@ -56,5 +58,6 @@ The generated file is prepared for a future Supabase adapter, but it is not impo
 - [Supabase CLI reference](https://supabase.com/docs/reference/cli/supabase-gen-types)
 - [Supabase CLI releases](https://github.com/supabase/cli/releases)
 - [Supabase setup action releases](https://github.com/supabase/setup-cli/releases)
+- [GitHub upload-artifact releases](https://github.com/actions/upload-artifact/releases)
 
-The repository pins Supabase CLI 3.4.0 and uses `supabase/setup-cli@v3.2.0` in CI. On 1 December 2026, the CLI release listing showed newer 3.5 beta and 4.0 next prereleases; this project intentionally stays on the stable 3.4.0 line.
+The repository pins Supabase CLI 3.4.0 and uses `supabase/setup-cli@v3.2.0` in CI. On 2 December 2026, the CLI release listing showed newer 3.5 beta and 4.0 next prereleases; this project intentionally stays on the stable 3.4.0 line. The workflow pins `actions/upload-artifact@v7.0.2`, the current stable release reviewed on the same date.
