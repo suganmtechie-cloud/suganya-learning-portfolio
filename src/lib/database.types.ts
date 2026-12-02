@@ -65,7 +65,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"description"?: string,"estimated_minutes"?: number,"id"?: string,"learning_objective"?: string,"learning_path_id": string,"position"?: number,"title"?: string
+                    "created_at"?: string,"description"?: string,"estimated_minutes"?: number,"id"?: string,"learning_objective"?: string,"learning_path_id": string,"position"?: number,"title": string
                   }
                   Update: {
                     "created_at"?: string,"description"?: string,"estimated_minutes"?: number,"id"?: string,"learning_objective"?: string,"learning_path_id"?: string,"position"?: number,"title"?: string
@@ -218,7 +218,7 @@ export type TablesUpdate<
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[DefaultSchemaNameOrOptions["schema"]]["Tables"][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U
     }
     ? U
