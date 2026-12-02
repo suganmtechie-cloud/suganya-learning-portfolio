@@ -23,6 +23,8 @@ test('Supabase type generation is pinned to the stable CLI and local public sche
   assert.equal(packageJson.scripts['db:types:check'], 'node scripts/generate-supabase-types.mjs --check');
 
   assert.match(generator, /supabase@3\.4\.0/);
+  assert.match(generator, /process\.env\.CI === 'true'/);
+  assert.match(generator, /Generated output preview/);
   assert.match(generator, /'--local'/);
   assert.match(generator, /'--schema',\s*'public'/);
   assert.match(generator, /export type Database\\s\*=/);
