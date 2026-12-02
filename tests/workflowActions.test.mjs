@@ -27,6 +27,10 @@ const reviewedVersions = new Map([
   ['actions/deploy-pages', 'v5.0.1'],
 ]);
 
+test('CI cancels superseded runs for the same branch across push and pull request events', () => {
+  assert.match(ciWorkflow, /^concurrency:\\n  group: ci-\\$\\{\\{ github\\.workflow \\}\\}-\\$\\{\\{ github\\.event\\.pull_request\\.head\\.ref \\|\\| github\\.ref_name \\}\\}\\n  cancel-in-progress: true$/m);
+});
+
 test('workflows use the reviewed Node 24-compatible action releases', () => {
   for (const [action, version] of reviewedVersions) {
     const matches = actionReferences.filter((reference) => reference.startsWith(`${action}@`));
