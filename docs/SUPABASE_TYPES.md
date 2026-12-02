@@ -6,7 +6,7 @@ Reviewed: 2 December 2026
 
 This is local development tooling for the planned Supabase adapter. Firebase Authentication and Cloud Firestore remain the active application backend. No Supabase client is initialized by the browser application, and no hosted Supabase project is linked by these commands.
 
-The Supabase CI job now generates types after rebuilding the local database and running the pgTAP security tests. It uploads the generated `src/lib/database.types.ts` file as a `supabase-database-types` workflow artifact with a seven-day retention period. The artifact is reviewed before the generated file is committed; no hand-authored substitute is used.
+The generated `src/lib/database.types.ts` file is now committed from the local Supabase CLI output. After rebuilding the local database and running the pgTAP security tests, CI runs the generator in check-only mode and fails if the committed definitions drift from the migrated schema. It also uploads the verified file as a `supabase-database-types` artifact with a seven-day retention period.
 
 ## Generate the definitions
 
@@ -34,7 +34,7 @@ npm run db:types
 npm run db:types:check
 ```
 
-The check command regenerates the expected output in memory and compares it with the committed file. It exits non-zero if the file is missing or differs. CI will run this check after the generated file is committed.
+The check command regenerates the expected output in memory and compares it with the committed file. It exits non-zero if the file is missing or differs. CI runs this check after rebuilding the local schema and executing the pgTAP suite.
 
 ## Safety boundaries
 
