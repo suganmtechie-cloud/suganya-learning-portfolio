@@ -56,7 +56,7 @@ if (unknownArguments.length > 0) {
       'lessons',
     ];
     const missingTables = expectedTables.filter(
-      (table) => !new RegExp(`\\b${table}:\\s*\\{`).test(generated),
+      (table) => !new RegExp(`\\b"?${table}"?:\\s*\\{`).test(generated),
     );
 
     if (!/export type Database\s*=/.test(generated) || missingTables.length > 0) {
