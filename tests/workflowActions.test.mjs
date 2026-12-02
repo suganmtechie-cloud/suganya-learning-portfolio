@@ -23,8 +23,14 @@ const reviewedVersions = new Map([
   ['actions/setup-java', 'v6.3.0'],
   ['actions/configure-pages', 'v6.0.0'],
   ['actions/upload-pages-artifact', 'v5.0.0'],
+  ['actions/upload-artifact', 'v7.0.2'],
   ['actions/deploy-pages', 'v5.0.1'],
 ]);
+
+test('CI cancels superseded runs for the same branch across push and pull request events', () => {
+  assert.ok(ciWorkflow.includes('group: ci-${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}'));
+  assert.ok(ciWorkflow.includes('cancel-in-progress: true'));
+});
 
 test('workflows use the reviewed Node 24-compatible action releases', () => {
   for (const [action, version] of reviewedVersions) {
