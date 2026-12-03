@@ -1,5 +1,11 @@
 const REQUIRED_OPERATIONS = ['list', 'save', 'remove']
 
+function requireIdentifier(value, label) {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new TypeError(`A pathway repository requires a non-empty ${label}.`)
+  }
+}
+
 export function createPathwayRepository(store) {
   if (
     store === null ||
@@ -11,12 +17,20 @@ export function createPathwayRepository(store) {
 
   return Object.freeze({
     list(ownerId) {
+      requireIdentifier(ownerId, 'owner ID')
       return store.list(ownerId)
     },
     save(ownerId, pathway) {
+      requireIdentifier(ownerId, 'owner ID')
+      if (pathway === null || typeof pathway !== 'object') {
+        throw new TypeError('A pathway repository requires a pathway object.')
+      }
+      requireIdentifier(pathway.id, 'pathway ID')
       return store.save(ownerId, pathway)
     },
     remove(ownerId, pathwayId) {
+      requireIdentifier(ownerId, 'owner ID')
+      requireIdentifier(pathwayId, 'pathway ID')
       return store.remove(ownerId, pathwayId)
     },
   })

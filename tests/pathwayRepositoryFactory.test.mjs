@@ -7,7 +7,7 @@ test('repository factory rejects incomplete storage adapters', () => {
   assert.throws(() => createPathwayRepository({ list() {}, save() {} }), /must implement list, save and remove/)
 })
 
-test('repository delegates list, save and remove without changing ownership arguments', async () => {
+test('repository delegates valid operations without changing ownership arguments', async () => {
   const calls = []
   const pathway = { id: 'path-1', title: 'Coaching essentials' }
   const store = {
@@ -27,6 +27,33 @@ test('repository delegates list, save and remove without changing ownership argu
     ['remove', 'user-7', 'path-1'],
   ])
   assert.equal(Object.isFrozen(repository), true)
+})
+
+test('repository rejects blank owner and pathway identifiers before storage access', async () => {
+  const calls = []
+  const repository = createPathwayRepository({
+    async list(ownerId) { calls.push(['list', ownerId]); return [] },
+    async save(ownerId, pathway) { calls.push(['save', ownerId, pathway]) },
+    async remove(ownerId, pathwayId) { calls.push(['remove', ownerId, pathwayId]) },
+  })
+
+  await assert.rejects(repository.list('   '), /non-empty owner ID/)
+  await assert.rejects(repository.save('', { id: 'path-1' }), /non-empty owner ID/)
+  await assert.rejects(repository.save('user-7', {}), /non-empty pathway ID/)
+  await assert.rejects(repository.remove('user-7', '  '), /non-empty pathway ID/)
+  assert.deepEqual(calls, [])
+})
+
+test('repository rejects a missing pathway object before storage access', async () => {
+  let called = false
+  const repository = createPathwayRepository({
+    async list() { return [] },
+    async save() { called = true },
+    async remove() {},
+  })
+
+  await assert.rejects(repository.save('user-7', null), /pathway object/)
+  assert.equal(called, false)
 })
 
 test('repository propagates storage failures to the caller', async () => {
