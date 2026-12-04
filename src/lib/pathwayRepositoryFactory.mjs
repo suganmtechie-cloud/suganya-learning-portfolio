@@ -18,11 +18,11 @@ export function createPathwayRepository(store) {
   }
 
   return Object.freeze({
-    list(ownerId) {
+    async list(ownerId) {
       requireIdentifier(ownerId, 'owner ID')
       return store.list(ownerId)
     },
-    save(ownerId, pathway) {
+    async save(ownerId, pathway) {
       requireIdentifier(ownerId, 'owner ID')
       if (pathway === null || typeof pathway !== 'object') {
         throw new TypeError('A pathway repository requires a pathway object.')
@@ -31,7 +31,7 @@ export function createPathwayRepository(store) {
       validatePathwayOutline(pathway)
       return store.save(ownerId, pathway)
     },
-    remove(ownerId, pathwayId) {
+    async remove(ownerId, pathwayId) {
       requireIdentifier(ownerId, 'owner ID')
       requireIdentifier(pathwayId, 'pathway ID')
       return store.remove(ownerId, pathwayId)
