@@ -1,3 +1,5 @@
+import { validatePathwayOutline } from '../features/pathways/pathwayOutlineValidation.mjs'
+
 const REQUIRED_OPERATIONS = ['list', 'save', 'remove']
 
 function requireIdentifier(value, label) {
@@ -26,6 +28,7 @@ export function createPathwayRepository(store) {
         throw new TypeError('A pathway repository requires a pathway object.')
       }
       requireIdentifier(pathway.id, 'pathway ID')
+      validatePathwayOutline(pathway)
       return store.save(ownerId, pathway)
     },
     remove(ownerId, pathwayId) {

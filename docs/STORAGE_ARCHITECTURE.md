@@ -5,12 +5,12 @@
 The React workspace uses a small, typed storage boundary rather than importing a database SDK into feature components.
 
 - `src/lib/pathwayStore.ts` defines the `PathwayStore` contract: list, save and remove pathways for an owner.
-- `src/lib/pathwayRepositoryFactory.mjs` validates the adapter and checks required identifiers before delegating operations.
+- `src/lib/pathwayRepositoryFactory.mjs` validates the adapter, owner/pathway identifiers and nested outline structure before delegating operations.
 - `src/lib/pathwayRepository.ts` selects the active adapter and preserves the API currently used by the workspace.
 - `src/lib/firebasePathwayStore.ts` implements the contract with Cloud Firestore.
 - `src/lib/firebase.ts` initializes the Firebase browser client from `VITE_FIREBASE_*` build variables.
 
-The current Firestore layout is `users/{uid}/pathways/{pathwayId}`. Every adapter operation receives the authenticated owner's ID. The repository boundary rejects blank owner IDs and pathway IDs before any adapter call. This is input validation, not authorization: Firestore Security Rules remain responsible for enforcing that the authenticated Firebase UID matches the owner ID.
+The current Firestore layout is `users/{uid}/pathways/{pathwayId}`. Every adapter operation receives the authenticated owner's ID. The repository boundary rejects blank owner IDs and pathway IDs, non-object modules/lessons, missing or duplicate nested IDs, and outlines exceeding 12 modules or 20 lessons per module before any adapter call. These are structural input checks, not authorization: Firestore Security Rules remain responsible for enforcing that the authenticated Firebase UID matches the owner ID.
 
 ## Supabase migration status
 
@@ -33,9 +33,7 @@ Once the Supabase adapter is verified, selection should be changed in `src/lib/p
 
 ## Repository boundary checks
 
-The repository factory validates that owner IDs and pathway IDs are non-empty strings before calling an adapter. Tests verify invalid input never reaches the storage implementation. This prevents accidental unscoped calls and catches malformed identifiers early; it does not replace database authorization rules.
-
-## Local verification
+The repository factory validates owner and pathway identifiers plus the nested module/lesson outline shape and configured collection limits. These checks catch malformed data before it reaches a storage adapter; they do not replace database authorization rules or content validation.
 
 Run:
 
