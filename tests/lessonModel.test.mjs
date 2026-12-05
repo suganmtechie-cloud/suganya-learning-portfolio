@@ -43,6 +43,20 @@ test('normalization drops invalid lessons, clamps duration and caps the outline'
   assert.equal(normalized.some((lesson) => lesson.id === 'bad-title'), false)
 })
 
+test('normalization trims IDs and drops blank, oversized and duplicate IDs', () => {
+  const entries = [
+    { id: ' lesson-1 ', title: 'First lesson', format: 'text', content: 'Practice' },
+    { id: 'lesson-1', title: 'Duplicate lesson', format: 'text', content: 'Practice again' },
+    { id: '   ', title: 'Blank identifier', format: 'text', content: 'Practice' },
+    { id: 'x'.repeat(129), title: 'Oversized identifier', format: 'text', content: 'Practice' },
+    { id: 'lesson-2', title: 'Second lesson', format: 'text', content: 'Reflect' },
+  ]
+
+  const normalized = normalizeLessons(entries)
+  assert.deepEqual(normalized.map((lesson) => lesson.id), ['lesson-1', 'lesson-2'])
+  assert.deepEqual(normalized.map((lesson) => lesson.position), [0, 1])
+})
+
 test('reordering updates positions and safely ignores boundary moves', () => {
   const lessons = [
     { id: 'a', position: 0 },

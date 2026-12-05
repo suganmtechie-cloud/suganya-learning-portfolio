@@ -12,6 +12,8 @@ The React workspace uses a small, typed storage boundary rather than importing a
 
 The current Firestore layout is `users/{uid}/pathways/{pathwayId}`. Every adapter operation receives the authenticated owner's ID. The repository boundary rejects blank owner IDs and pathway IDs, non-object modules/lessons, missing or duplicate nested IDs, and outlines exceeding 12 modules or 20 lessons per module before any adapter call. These are structural input checks, not authorization: Firestore Security Rules remain responsible for enforcing that the authenticated Firebase UID matches the owner ID.
 
+Browser-saved lesson drafts are normalized when restored. Invalid lesson records, unsafe external URLs, blank or oversized identifiers, and duplicate lesson IDs are discarded; accepted IDs are trimmed and lesson positions are rebuilt into a contiguous sequence. This keeps React keys and persisted outline identifiers stable when older or malformed browser data is loaded. Normalization is a recovery boundary, not a substitute for validating writes or enforcing database authorization.
+
 ## Supabase migration status
 
 Supabase SQL files in `supabase/migrations` are repository artifacts only. The local Supabase CLI and PostgreSQL CI suite validate the committed migrations, but the hosted project and its migration history have not been inspected through a connected Supabase project. No hosted migration has been applied and no Supabase adapter is active.

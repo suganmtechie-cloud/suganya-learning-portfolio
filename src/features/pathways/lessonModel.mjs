@@ -1,6 +1,7 @@
 export const MAX_LESSONS_PER_MODULE = 20
 
 const LESSON_FORMATS = new Set(['text', 'video', 'pdf', 'link'])
+const MAX_LESSON_ID_LENGTH = 128
 
 export function isHttpsUrl(value) {
   if (typeof value !== 'string' || value.trim() === '' || value.trim().length > 2000) return false
@@ -25,11 +26,16 @@ export function isLessonContentValid(format, content) {
 export function normalizeLessons(value) {
   if (!Array.isArray(value)) return []
 
+  const seenIds = new Set()
+
   return value
     .slice(0, MAX_LESSONS_PER_MODULE * 3)
     .flatMap((item, index) => {
       if (typeof item !== 'object' || item === null || Array.isArray(item)) return []
       if (typeof item.id !== 'string' || typeof item.title !== 'string') return []
+
+      const id = item.id.trim()
+      if (id.length === 0 || id.length > MAX_LESSON_ID_LENGTH || seenIds.has(id)) return []
 
       const title = item.title.trim().slice(0, 120)
       const format = item.format
@@ -42,8 +48,9 @@ export function normalizeLessons(value) {
         ? Math.min(600, Math.max(0, item.estimatedMinutes))
         : 15
 
+      seenIds.add(id)
       return [{
-        id: item.id,
+        id,
         title,
         format,
         content,
