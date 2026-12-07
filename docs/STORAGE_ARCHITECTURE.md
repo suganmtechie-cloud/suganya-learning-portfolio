@@ -14,6 +14,8 @@ The current Firestore layout is `users/{uid}/pathways/{pathwayId}`. Every adapte
 
 Browser-saved lesson drafts are normalized when restored. Invalid lesson records, unsafe external URLs, blank or oversized identifiers, and duplicate lesson IDs are discarded; accepted IDs are trimmed and lesson positions are rebuilt into a contiguous sequence. This keeps React keys and persisted outline identifiers stable when older or malformed browser data is loaded. Normalization is a recovery boundary, not a substitute for validating writes or enforcing database authorization.
 
+Browser-saved pathway modules are normalized through the same recovery boundary. Blank, oversized and duplicate module IDs and invalid module titles are discarded; accepted IDs/titles are trimmed, module estimates and text fields are bounded, nested lessons use the lesson normalizer, and positions are sorted then rebuilt contiguously. The pathway is capped at 12 restored modules. Valid modules survive when neighboring records are malformed.
+
 ## Supabase migration status
 
 Supabase SQL files in `supabase/migrations` are repository artifacts only. The local Supabase CLI and PostgreSQL CI suite validate the committed migrations, but the hosted project and its migration history have not been inspected through a connected Supabase project. No hosted migration has been applied and no Supabase adapter is active.
