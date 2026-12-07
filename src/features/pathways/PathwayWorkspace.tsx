@@ -4,7 +4,7 @@ import type { User } from 'firebase/auth'
 import { deleteCloudPathway, listCloudPathways, saveCloudPathway } from '../../lib/pathwayRepository'
 const ModuleOutlineEditor = lazy(() => import('./ModuleOutlineEditor'))
 import type { LearningLevel, LearningModuleDraft, LearningPathDraft } from './pathwayTypes'
-import { normalizeLessons } from './lessonModel.mjs'
+import { normalizeModules } from './moduleOutlineModel.mjs'
 
 const STORAGE_KEY = 'suganya-learning-pathway-drafts-v1'
 const fieldClassName = 'mt-2 w-full rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-teal-300 focus:ring-2 focus:ring-teal-300/20'
@@ -13,23 +13,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function normalizeModule(value: unknown, index: number): LearningModuleDraft | null {
-  if (!isRecord(value)) return null
-  if (typeof value.id !== 'string' || typeof value.title !== 'string') return null
-  if (value.title.trim().length < 3 || value.title.length > 120) return null
-
-  return {
-    id: value.id,
-    title: value.title,
-    learningObjective: typeof value.learningObjective === 'string' ? value.learningObjective.slice(0, 300) : '',
-    description: typeof value.description === 'string' ? value.description.slice(0, 500) : '',
-    estimatedMinutes: typeof value.estimatedMinutes === 'number' && Number.isInteger(value.estimatedMinutes)
-      ? Math.min(600, Math.max(0, value.estimatedMinutes))
-      : 30,
-    position: typeof value.position === 'number' && Number.isInteger(value.position) ? value.position : index,
-    lessons: normalizeLessons(value.lessons),
-  }
-}
 
 function normalizeDraft(value: unknown): LearningPathDraft | null {
   if (!isRecord(value)) return null
@@ -49,13 +32,7 @@ function normalizeDraft(value: unknown): LearningPathDraft | null {
     typeof value.createdAt !== 'string'
   ) return null
 
-  const modules = Array.isArray(value.modules)
-    ? value.modules
-      .map(normalizeModule)
-      .filter((module): module is LearningModuleDraft => module !== null)
-      .sort((left, right) => left.position - right.position)
-      .map((module, position) => ({ ...module, position }))
-    : []
+  const modules = normalizeModules(value.modules)
 
   return {
     id: value.id,
