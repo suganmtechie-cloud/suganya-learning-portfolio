@@ -46,3 +46,8 @@ npm run test:unit
 npm run typecheck
 npm run build
 ```
+
+
+## Browser-to-cloud draft migration
+
+On sign-in, the workspace loads the cloud snapshot first and treats an existing cloud pathway as authoritative when its ID also exists in browser storage. Browser-only drafts are then saved sequentially. A failed save is recorded without stopping later drafts from migrating; all normalized drafts remain in browser storage. The status message reports the number migrated and the number still local. A later sign-in or page reload retries remaining browser-only drafts. This is a best-effort migration, not a transactional multi-document operation; do not clear browser storage until cloud records have been independently verified.
