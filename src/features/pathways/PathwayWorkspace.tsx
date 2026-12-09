@@ -93,14 +93,21 @@ export default function PathwayWorkspace({ user }: { user: User | null }) {
           .map(normalizeDraft)
           .filter((draft): draft is LearningPathDraft => draft !== null)
         if (cancelled) return
-        const cloudIds = new Set(cloudDrafts.map((draft) => draft.id))
-        const browserOnlyDrafts = drafts.filter((draft) => !cloudIds.has(draft.id))
-        const merged = [...cloudDrafts, ...browserOnlyDrafts]
-        setDrafts(merged)
-        await Promise.all(browserOnlyDrafts.map((draft) => saveCloudPathway(user.uid, draft)))
-        if (!cancelled) setNotice(browserOnlyDrafts.length > 0
-          ? `Cloud sync ready. Migrated ${browserOnlyDrafts.length} browser draft(s) without duplicating existing cloud records.`
-          : 'Cloud sync ready. Your pathways are loaded from Firebase.')
+        const { migrateBrowserDrafts } = await import('./pathwayDraftSync.mjs')
+        const result = await migrateBrowserDrafts(
+          cloudDrafts,
+          drafts,
+          (draft) => saveCloudPathway(user.uid, draft),
+        )
+        if (cancelled) return
+        setDrafts(result.drafts)
+        if (result.failedIds.length > 0) {
+          setNotice(`Cloud sync partially completed. Migrated ${result.migratedIds.length} browser draft(s); ${result.failedIds.length} remain in this browser and will be retried on the next sign-in or reload.`)
+        } else if (result.migratedIds.length > 0) {
+          setNotice(`Cloud sync ready. Migrated ${result.migratedIds.length} browser draft(s) without duplicating existing cloud records.`)
+        } else {
+          setNotice('Cloud sync ready. Your pathways are loaded from Firebase.')
+        }
       } catch (error) {
         if (!cancelled) setNotice(error instanceof Error ? `Cloud sync failed: ${error.message}` : 'Cloud sync failed. Your browser drafts are still available.')
       } finally {
