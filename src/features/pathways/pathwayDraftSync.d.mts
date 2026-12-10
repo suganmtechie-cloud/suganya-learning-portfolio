@@ -8,4 +8,9 @@ export function migrateBrowserDrafts(
   drafts: LearningPathDraft[]
   migratedIds: string[]
   failedIds: string[]
+  conflicts: Array<{
+    id: string
+    cloudDraft: LearningPathDraft
+    browserDraft: LearningPathDraft
+  }>
 }>
