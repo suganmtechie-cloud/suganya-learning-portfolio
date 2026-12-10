@@ -44,3 +44,19 @@ test('duplicate cloud and browser identifiers are included only once', async () 
   assert.deepEqual(result.drafts.map((draft) => draft.id), ['cloud-1', 'browser-1'])
   assert.deepEqual(saved, ['browser-1'])
 })
+
+test('stale browser versions are returned as conflicts without overwriting cloud data', async () => {
+  const cloud = [{ id: 'path-1', title: 'Cloud version', updatedAt: '2026-12-10T06:00:00Z' }]
+  const browser = [{ id: 'path-1', title: 'Browser edits', updatedAt: '2026-12-09T06:00:00Z' }]
+  let writes = 0
+
+  const result = await migrateBrowserDrafts(cloud, browser, async () => { writes += 1 })
+
+  assert.equal(writes, 0)
+  assert.deepEqual(result.drafts, cloud)
+  assert.deepEqual(result.conflicts, [{
+    id: 'path-1',
+    cloudDraft: cloud[0],
+    browserDraft: browser[0],
+  }])
+})
