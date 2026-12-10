@@ -7,6 +7,7 @@ import type { LearningLevel, LearningModuleDraft, LearningPathDraft } from './pa
 import { normalizeModules } from './moduleOutlineModel.mjs'
 
 const STORAGE_KEY = 'suganya-learning-pathway-drafts-v1'
+const CONFLICT_STORAGE_KEY = 'suganya-learning-pathway-conflicts-v1'
 const fieldClassName = 'mt-2 w-full rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-teal-300 focus:ring-2 focus:ring-teal-300/20'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -100,8 +101,26 @@ export default function PathwayWorkspace({ user }: { user: User | null }) {
           (draft) => saveCloudPathway(user.uid, draft),
         )
         if (cancelled) return
+        if (result.conflicts.length > 0) {
+          try {
+            const previous = window.localStorage.getItem(CONFLICT_STORAGE_KEY)
+            const savedConflicts: unknown = previous ? JSON.parse(previous) : []
+            const conflictMap = new Map<string, unknown>()
+            if (Array.isArray(savedConflicts)) {
+              for (const conflict of savedConflicts) {
+                if (isRecord(conflict) && typeof conflict.id === 'string') conflictMap.set(conflict.id, conflict)
+              }
+            }
+            for (const conflict of result.conflicts) conflictMap.set(conflict.id, conflict)
+            window.localStorage.setItem(CONFLICT_STORAGE_KEY, JSON.stringify([...conflictMap.values()]))
+          } catch {
+            setNotice('A pathway has different browser and cloud versions, but this browser could not save a recovery copy. Avoid clearing site data until the versions are reviewed.')
+          }
+        }
         setDrafts(result.drafts)
-        if (result.failedIds.length > 0) {
+        if (result.conflicts.length > 0) {
+          setNotice(`Review needed: ${result.conflicts.length} pathway(s) have different browser and cloud versions. The cloud version remains active; the browser copy is preserved separately in this browser for recovery.`)
+        } else if (result.failedIds.length > 0) {
           setNotice(`Cloud sync partially completed. Migrated ${result.migratedIds.length} browser draft(s); ${result.failedIds.length} remain in this browser and will be retried on the next sign-in or reload.`)
         } else if (result.migratedIds.length > 0) {
           setNotice(`Cloud sync ready. Migrated ${result.migratedIds.length} browser draft(s) without duplicating existing cloud records.`)
