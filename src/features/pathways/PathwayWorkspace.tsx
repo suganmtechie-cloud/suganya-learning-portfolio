@@ -101,6 +101,7 @@ export default function PathwayWorkspace({ user }: { user: User | null }) {
           (draft) => saveCloudPathway(user.uid, draft),
         )
         if (cancelled) return
+        let conflictBackupSaved = true
         if (result.conflicts.length > 0) {
           try {
             const previous = window.localStorage.getItem(CONFLICT_STORAGE_KEY)
@@ -114,11 +115,13 @@ export default function PathwayWorkspace({ user }: { user: User | null }) {
             for (const conflict of result.conflicts) conflictMap.set(conflict.id, conflict)
             window.localStorage.setItem(CONFLICT_STORAGE_KEY, JSON.stringify([...conflictMap.values()]))
           } catch {
-            setNotice('A pathway has different browser and cloud versions, but this browser could not save a recovery copy. Avoid clearing site data until the versions are reviewed.')
+            conflictBackupSaved = false
           }
         }
         setDrafts(result.drafts)
-        if (result.conflicts.length > 0) {
+        if (result.conflicts.length > 0 && !conflictBackupSaved) {
+          setNotice('A pathway has different browser and cloud versions, but this browser could not save a recovery copy. Avoid clearing site data until the versions are reviewed.')
+        } else if (result.conflicts.length > 0) {
           setNotice(`Review needed: ${result.conflicts.length} pathway(s) have different browser and cloud versions. The cloud version remains active; the browser copy is preserved separately in this browser for recovery.`)
         } else if (result.failedIds.length > 0) {
           setNotice(`Cloud sync partially completed. Migrated ${result.migratedIds.length} browser draft(s); ${result.failedIds.length} remain in this browser and will be retried on the next sign-in or reload.`)
