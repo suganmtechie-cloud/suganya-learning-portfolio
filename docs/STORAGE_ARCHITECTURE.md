@@ -51,3 +51,8 @@ npm run build
 ## Browser-to-cloud draft migration
 
 On sign-in, the workspace loads the cloud snapshot first and treats an existing cloud pathway as authoritative when its ID also exists in browser storage. Browser-only drafts are then saved sequentially. A failed save is recorded without stopping later drafts from migrating; all normalized drafts remain in browser storage. The status message reports the number migrated and the number still local. A later sign-in or page reload retries remaining browser-only drafts. This is a best-effort migration, not a transactional multi-document operation; do not clear browser storage until cloud records have been independently verified.
+
+
+## Browser/cloud draft conflicts
+
+When a browser draft and a cloud pathway share an ID but contain different data, the cloud version remains the active workspace record. The migration helper returns both versions as a conflict instead of silently treating them as identical. The workspace stores the browser snapshot separately under the browser-local key `suganya-learning-pathway-conflicts-v1` and displays a review-needed notice. This backup is device/browser-local, is not synchronized, and can be lost if site data is cleared. Do not clear browser storage until a conflict has been reviewed. Automatic merging is intentionally avoided because the application cannot infer which individual fields represent the learner's intended latest edits.
