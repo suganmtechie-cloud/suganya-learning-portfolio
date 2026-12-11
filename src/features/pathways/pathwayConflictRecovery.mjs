@@ -32,7 +32,8 @@ export async function resolvePathwayConflict({ conflict, choice, storage, saveDr
     archivedAt: new Date().toISOString(),
     reason: 'Unselected version retained during explicit conflict resolution',
   }
-  storage.setItem(ARCHIVE_KEY, JSON.stringify([...archive, entry]))
+  const alreadyArchived = archive.some((item) => item?.id === entry.id && item?.source === entry.source && JSON.stringify(item?.draft) === JSON.stringify(entry.draft))
+  if (!alreadyArchived) storage.setItem(ARCHIVE_KEY, JSON.stringify([...archive, entry]))
 
   if (choice === 'browser') {
     await saveDraft(conflict.browserDraft)
