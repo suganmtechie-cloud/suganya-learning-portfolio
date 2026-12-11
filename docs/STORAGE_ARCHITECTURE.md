@@ -56,3 +56,8 @@ On sign-in, the workspace loads the cloud snapshot first and treats an existing 
 ## Browser/cloud draft conflicts
 
 When a browser draft and a cloud pathway share an ID but contain different data, the cloud version remains the active workspace record. The migration helper returns both versions as a conflict instead of silently treating them as identical. The workspace stores the browser snapshot separately under the browser-local key `suganya-learning-pathway-conflicts-v1` and displays a review-needed notice. This backup is device/browser-local, is not synchronized, and can be lost if site data is cleared. Do not clear browser storage until a conflict has been reviewed. Automatic merging is intentionally avoided because the application cannot infer which individual fields represent the learner's intended latest edits.
+
+
+## Explicit browser/cloud conflict review
+
+Signed-in learners can review each saved browser/cloud conflict in the pathway workspace. The cloud and browser summaries are shown separately, and the learner explicitly chooses which version remains active. Choosing the cloud version archives the browser copy locally. Choosing the browser version first archives the cloud copy, then saves the selected browser version to Firestore; if that save fails, the conflict remains available for retry. The unselected version is retained in the browser-local recovery archive under `suganya-learning-pathway-recovery-archive-v1`. Both the conflict list and recovery archive are device-local and are not a substitute for an exported backup. Automatic merging is not performed.
