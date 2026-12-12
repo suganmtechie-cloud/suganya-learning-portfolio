@@ -23,11 +23,17 @@ export default function RecoveryArchive() {
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    try {
-      setEntries(readRecoveryArchive(window.localStorage) as Entry[])
-    } catch {
-      setMessage('The recovery archive could not be read. Avoid clearing this browser’s site data.')
+    function refreshArchive() {
+      try {
+        setEntries(readRecoveryArchive(window.localStorage) as Entry[])
+        setMessage('')
+      } catch {
+        setMessage('The recovery archive could not be read. Avoid clearing this browser’s site data.')
+      }
     }
+    refreshArchive()
+    window.addEventListener('learning-studio-recovery-updated', refreshArchive)
+    return () => window.removeEventListener('learning-studio-recovery-updated', refreshArchive)
   }, [])
 
   if (entries.length === 0 && !message) return null
