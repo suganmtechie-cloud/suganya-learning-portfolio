@@ -61,3 +61,7 @@ When a browser draft and a cloud pathway share an ID but contain different data,
 ## Explicit browser/cloud conflict review
 
 Signed-in learners can review each saved browser/cloud conflict in the pathway workspace. The cloud and browser summaries are shown separately, and the learner explicitly chooses which version remains active. Choosing the cloud version archives the browser copy locally. Choosing the browser version first archives the cloud copy, then saves the selected browser version to Firestore; if that save fails, the conflict remains available for retry. The unselected version is retained in the browser-local recovery archive under `suganya-learning-pathway-recovery-archive-v1`. Both the conflict list and recovery archive are device-local and are not a substitute for an exported backup. Automatic merging is not performed.
+
+## Recovery archive review and export
+
+The signed-in workspace includes a read-only recovery archive viewer. Learners can inspect archived pathway titles, source, module counts and archive dates, then export one entry or the full archive as versioned JSON. Export files are backups only and are not automatically imported or restored. The parser accepts only the documented format/version, caps imports at 2 MB and limits retained entries to the latest 100. Archive data remains browser-local until the learner exports it; treat exported programme content as private. No automatic import into Firestore is enabled.
