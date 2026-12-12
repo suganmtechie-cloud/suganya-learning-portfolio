@@ -43,6 +43,7 @@ export async function resolvePathwayConflict({ conflict, choice, storage, saveDr
   const conflicts = previousConflicts ? JSON.parse(previousConflicts) : []
   if (!Array.isArray(conflicts)) throw new TypeError('The conflict list is invalid.')
   storage.setItem(CONFLICT_KEY, JSON.stringify(conflicts.filter((item) => item?.id !== conflict.id)))
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('learning-studio-recovery-updated'))
 
   return {
     activeDraft: choice === 'cloud' ? conflict.cloudDraft : conflict.browserDraft,
