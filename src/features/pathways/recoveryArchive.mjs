@@ -22,7 +22,7 @@ export function serializeRecoveryArchive(entries) {
     source: entry.source,
     draft: entry.draft,
     archivedAt: entry.archivedAt,
-    reason: typeof entry.reason === 'string' ? entry.reason : 'Recovered pathway snapshot',
+    ...(typeof entry.reason === 'string' ? { reason: entry.reason } : {}),
   }))
   return JSON.stringify({
     format: 'suganya-learning-pathway-recovery',
