@@ -6,6 +6,7 @@ const ModuleOutlineEditor = lazy(() => import('./ModuleOutlineEditor'))
 import type { LearningLevel, LearningModuleDraft, LearningPathDraft } from './pathwayTypes'
 import { normalizeModules } from './moduleOutlineModel.mjs'
 import PathwayConflictReview from './PathwayConflictReview'
+import RecoveryArchive from './RecoveryArchive'
 
 const STORAGE_KEY = 'suganya-learning-pathway-drafts-v1'
 const CONFLICT_STORAGE_KEY = 'suganya-learning-pathway-conflicts-v1'
@@ -282,6 +283,7 @@ export default function PathwayWorkspace({ user }: { user: User | null }) {
             setDrafts((current) => current.map((draft) => draft.id === restored.id ? restored : draft))
             setNotice('The browser version is now active in your cloud workspace.')
           }} />}
+          {user && <RecoveryArchive />}
 
           {drafts.length === 0 ? (
             <div className="mt-4 rounded-2xl border border-dashed border-white/15 px-5 py-8 text-center">
