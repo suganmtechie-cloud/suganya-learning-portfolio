@@ -9,3 +9,4 @@ export type RecoveryArchiveEntry = {
 export function readRecoveryArchive(storage: Pick<Storage, 'getItem'>): RecoveryArchiveEntry[]
 export function serializeRecoveryArchive(entries: RecoveryArchiveEntry[]): string
 export function parseRecoveryArchive(json: string): RecoveryArchiveEntry[]
+export function validateRecoveryDraft(entry: RecoveryArchiveEntry): import('./pathwayTypes').LearningPathDraft
