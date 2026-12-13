@@ -84,7 +84,6 @@ export default function RecoveryArchive({ user, onRestore }: { user: User; onRes
     }
   }
 
-  if (entries.length === 0 && imports.length === 0 && !message) return null
 
   return (
     <section aria-labelledby="recovery-archive-heading" className="mt-5 rounded-2xl border border-teal-300/20 bg-teal-300/[.04] p-5">
