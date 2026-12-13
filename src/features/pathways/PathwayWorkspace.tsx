@@ -283,7 +283,12 @@ export default function PathwayWorkspace({ user }: { user: User | null }) {
             setDrafts((current) => current.map((draft) => draft.id === restored.id ? restored : draft))
             setNotice('The browser version is now active in your cloud workspace.')
           }} />}
-          {user && <RecoveryArchive />}
+          {user && <RecoveryArchive user={user} onRestore={(restored) => {
+            setDrafts((current) => current.some((draft) => draft.id === restored.id)
+              ? current.map((draft) => draft.id === restored.id ? restored : draft)
+              : [restored, ...current])
+            setNotice('The validated recovery copy is now saved in your Firebase workspace.')
+          }} />}
 
           {drafts.length === 0 ? (
             <div className="mt-4 rounded-2xl border border-dashed border-white/15 px-5 py-8 text-center">
