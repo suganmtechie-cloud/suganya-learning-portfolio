@@ -65,3 +65,12 @@ Signed-in learners can review each saved browser/cloud conflict in the pathway w
 ## Recovery archive review and export
 
 The signed-in workspace includes a read-only recovery archive viewer. Learners can inspect archived pathway titles, source, module counts and archive dates, then export one entry or the full archive as versioned JSON. Export files are backups only and are not automatically imported or restored. The parser accepts only the documented format/version, caps imports at 2 MB and limits retained entries to the latest 100. Archive data remains browser-local until the learner exports it; treat exported programme content as private. No automatic import into Firestore is enabled.
+
+
+## Recovery file import and restore
+
+The Recovery Archive accepts only version-1 JSON exports up to 2 MB. Imported entries are checked against the pathway contract before a preview is shown: pathway IDs must match their archive entry, titles/audience/outcomes and levels must be valid, programme duration is limited to 1–40 hours, and outlines are limited to 12 modules and 20 lessons per module. Nested module and lesson identifiers must be unique; lesson formats and text/estimate bounds are checked and positions are rebuilt in order.
+
+Import is a two-step operation: select a file and review its pathway preview, then explicitly confirm restoration. Before saving, the workspace checks the signed-in user's cloud pathways. If the same pathway ID already exists, restoration is rejected rather than overwriting that record. A successful restore writes through the existing Firebase repository boundary and updates the visible workspace. The exported source file is not modified.
+
+The import validation is a client-side safety check, not an authorization boundary. Firebase Security Rules and the repository's server-enforced limits remain authoritative. Recovery files can contain confidential course content; keep them private and do not include identifiable learner data.
