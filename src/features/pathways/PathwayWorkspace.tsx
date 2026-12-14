@@ -7,6 +7,7 @@ import type { LearningLevel, LearningModuleDraft, LearningPathDraft } from './pa
 import { normalizeModules } from './moduleOutlineModel.mjs'
 import PathwayConflictReview from './PathwayConflictReview'
 import RecoveryArchive from './RecoveryArchive'
+import PathwayProgress from './PathwayProgress'
 
 const STORAGE_KEY = 'suganya-learning-pathway-drafts-v1'
 const CONFLICT_STORAGE_KEY = 'suganya-learning-pathway-conflicts-v1'
@@ -310,6 +311,7 @@ export default function PathwayWorkspace({ user }: { user: User | null }) {
                   </div>
                   <p className="mt-3 text-sm text-slate-300"><span className="font-semibold text-slate-100">Audience:</span> {draft.audience}</p>
                   <p className="mt-2 text-sm leading-6 text-slate-400">{draft.outcome}</p>
+                  <PathwayProgress pathway={draft} scope={user?.uid ?? 'anonymous'} />
                   <p className="mt-3 text-xs text-slate-500">Created {new Date(draft.createdAt).toLocaleDateString()}</p>
                   <Suspense fallback={<p className="mt-3 text-xs text-slate-400" role="status" aria-live="polite">Loading the course outline editor…</p>}>
                     <ModuleOutlineEditor
