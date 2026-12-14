@@ -74,3 +74,10 @@ The Recovery Archive accepts only version-1 JSON exports up to 2 MB. Imported en
 Import is a two-step operation: select a file and review its pathway preview, then explicitly confirm restoration. Before saving, the workspace checks the signed-in user's cloud pathways. If the same pathway ID already exists, restoration is rejected rather than overwriting that record. A successful restore writes through the existing Firebase repository boundary and updates the visible workspace. The exported source file is not modified.
 
 The import validation is a client-side safety check, not an authorization boundary. Firebase Security Rules and the repository's server-enforced limits remain authoritative. Recovery files can contain confidential course content; keep them private and do not include identifiable learner data.
+
+
+## Learner progress tracking
+
+Each pathway card includes lesson completion checkboxes and a summary of completed lessons, completed modules and overall percentage. Completion records are keyed by the signed-in Firebase UID (or a separate anonymous-browser scope) and pathway ID in browser local storage. When a pathway outline changes, saved completion IDs that no longer exist in that outline are ignored.
+
+This first progress increment is intentionally device-local. It does not write learner activity to Firestore or Supabase, and it does not provide cross-device reporting. Before enabling cloud progress, define a dedicated learner-progress record, verify account ownership in Firestore Security Rules (or Supabase RLS if that backend is activated), and test that one learner cannot read or modify another learner's records. Do not store identifiable learner information in progress metadata.
