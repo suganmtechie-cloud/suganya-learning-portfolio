@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { LearningPathDraft } from './pathwayTypes'
 import { readCompletedLessonIds, setLessonCompletion, summarizePathwayProgress } from './learnerProgress.mjs'
+import CertificationReadiness from './CertificationReadiness'
 
 type Props = { pathway: LearningPathDraft; scope: string }
 
@@ -56,6 +57,7 @@ export default function PathwayProgress({ pathway, scope }: Props) {
           ))}
         </ul>
       )}
+      <CertificationReadiness pathway={pathway} progress={summary} />
       <p className="mt-3 text-[11px] text-slate-500">Progress is saved in this browser for the current signed-in account. It is not yet synchronized across devices.</p>
     </section>
   )
