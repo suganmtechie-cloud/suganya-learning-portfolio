@@ -81,3 +81,10 @@ The import validation is a client-side safety check, not an authorization bounda
 Each pathway card includes lesson completion checkboxes and a summary of completed lessons, completed modules and overall percentage. Completion records are keyed by the signed-in Firebase UID (or a separate anonymous-browser scope) and pathway ID in browser local storage. When a pathway outline changes, saved completion IDs that no longer exist in that outline are ignored.
 
 This first progress increment is intentionally device-local. It does not write learner activity to Firestore or Supabase, and it does not provide cross-device reporting. Before enabling cloud progress, define a dedicated learner-progress record, verify account ownership in Firestore Security Rules (or Supabase RLS if that backend is activated), and test that one learner cannot read or modify another learner's records. Do not store identifiable learner information in progress metadata.
+
+
+## Certification readiness indicator
+
+The pathway progress panel derives a transparent completion-readiness status from the current lesson completion summary. The initial criterion is 100% completion of at least one configured lesson; the pure assessment helper accepts a validated percentage threshold for future programme-specific criteria. It reports `not-configured`, `in-progress` or `ready-for-review` and the number of outstanding lessons.
+
+This indicator is not a certificate and does not issue credentials. Assessment results, attendance, identity checks and facilitator/manager approval are not currently represented in the pathway model and must be verified separately before a certificate is awarded. Readiness is calculated locally from browser-stored progress; it is not an authoritative or cross-device record. Do not use it as proof of formal qualification.
