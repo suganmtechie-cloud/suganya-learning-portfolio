@@ -23,7 +23,7 @@ export function assessCertificationReadiness(pathway, progress, criteria = {}) {
   }
 
   const outstandingLessons = Math.max(0, totalLessons - completedLessons)
-  const eligible = percentage >= threshold && outstandingLessons === 0
+  const eligible = percentage >= threshold
   return {
     status: eligible ? 'ready-for-review' : 'in-progress',
     eligible,
