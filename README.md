@@ -29,7 +29,7 @@ The Supabase migrations are source artifacts until a connected project has been 
 - Save pathway and module changes to the signed-in user's Firestore collection.
 - On first sign-in, merge browser-saved drafts into the cloud account without duplicating records that already exist there. The browser copy is retained as a local backup.
 - Browse five built-in L&D resources covering design, assessment, feedback, facilitation and course templates. Add HTTPS references and filter the library; custom links remain in the current browser only.
-- Learner progress, reflection, certification tracking and cloud resource storage remain roadmap areas; their data models and security rules must be added before those features are enabled.
+- Track lesson completion and pathway progress locally per signed-in Firebase account. A completion-readiness indicator identifies pathways ready for certification review; it does not issue certificates or replace assessment, attendance or facilitator approval. Progress is not yet synchronized across devices. Reflection and cloud resource storage remain roadmap areas.
 
 ## Run locally
 
