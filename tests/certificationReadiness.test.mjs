@@ -20,8 +20,9 @@ test('marks full learning completion ready for review, not certified', () => {
 
 test('supports an explicit completion threshold', () => {
   const result = assessCertificationReadiness(pathway, { totalLessons: 2, completedLessons: 1, percentage: 50 }, { minimumCompletionPercentage: 50 })
-  assert.equal(result.eligible, false)
-  assert.equal(result.status, 'in-progress')
+  assert.equal(result.eligible, true)
+  assert.equal(result.status, 'ready-for-review')
+  assert.equal(result.outstandingLessons, 1)
 })
 
 test('does not assess empty pathways as certification-ready', () => {
