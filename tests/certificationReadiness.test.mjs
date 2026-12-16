@@ -25,6 +25,24 @@ test('supports an explicit completion threshold', () => {
   assert.equal(result.outstandingLessons, 1)
 })
 
+test('does not trust a forged percentage when lesson counts show incomplete work', () => {
+  const result = assessCertificationReadiness(pathway, { totalLessons: 2, completedLessons: 0, percentage: 100 })
+  assert.equal(result.percentage, 0)
+  assert.equal(result.eligible, false)
+  assert.equal(result.status, 'in-progress')
+})
+
+test('rejects lesson counts that do not match the pathway or exceed its bounds', () => {
+  assert.throws(
+    () => assessCertificationReadiness(pathway, { totalLessons: 3, completedLessons: 3, percentage: 100 }),
+    /must match the pathway/,
+  )
+  assert.throws(
+    () => assessCertificationReadiness(pathway, { totalLessons: 2, completedLessons: 3, percentage: 150 }),
+    /valid bounds/,
+  )
+})
+
 test('does not assess empty pathways as certification-ready', () => {
   const result = assessCertificationReadiness({ modules: [] }, { totalLessons: 0, completedLessons: 0, percentage: 0 })
   assert.equal(result.status, 'not-configured')
