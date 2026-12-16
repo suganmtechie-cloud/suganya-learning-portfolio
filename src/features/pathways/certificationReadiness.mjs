@@ -6,10 +6,21 @@ export function assessCertificationReadiness(pathway, progress, criteria = {}) {
   if (!Number.isInteger(threshold) || threshold < 1 || threshold > 100) {
     throw new TypeError('The completion threshold must be a whole number from 1 to 100.')
   }
-  const totalLessons = Number.isInteger(progress?.totalLessons) ? progress.totalLessons : 0
-  const completedLessons = Number.isInteger(progress?.completedLessons) ? progress.completedLessons : 0
-  const percentage = Number.isInteger(progress?.percentage) ? progress.percentage : 0
-  const totalModules = Array.isArray(pathway?.modules) ? pathway.modules.length : 0
+
+  const modules = Array.isArray(pathway?.modules) ? pathway.modules : []
+  const totalLessonsInPathway = modules.reduce((total, module) =>
+    total + (Array.isArray(module?.lessons) ? module.lessons.length : 0), 0)
+  const totalModules = modules.length
+
+  // Do not trust a caller-supplied percentage: derive readiness from lesson counts.
+  const totalLessons = progress?.totalLessons
+  const completedLessons = progress?.completedLessons
+  if (!Number.isInteger(totalLessons) || totalLessons !== totalLessonsInPathway ||
+      !Number.isInteger(completedLessons) || completedLessons < 0 ||
+      completedLessons > totalLessons) {
+    throw new TypeError('Progress lesson counts must match the pathway and remain within valid bounds.')
+  }
+  const percentage = totalLessons === 0 ? 0 : Math.round(completedLessons / totalLessons * 100)
 
   if (totalLessons < 1 || totalModules < 1) {
     return {
@@ -22,7 +33,7 @@ export function assessCertificationReadiness(pathway, progress, criteria = {}) {
     }
   }
 
-  const outstandingLessons = Math.max(0, totalLessons - completedLessons)
+  const outstandingLessons = totalLessons - completedLessons
   const eligible = percentage >= threshold
   return {
     status: eligible ? 'ready-for-review' : 'in-progress',
